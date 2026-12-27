@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "GMB-Web Coherence Checker",
-  "version": "1.0.0",
-  "description": "Evalúa la coherencia SEO local entre una ficha de Google Maps/Search y la web oficial.",
+  "version": "2.0.0",
+  "description": "Evalúa la coherencia SEO local entre una ficha de Google Maps/Search y la web oficial, y genera JSON-LD LocalBusiness.",
   "permissions": [
     "activeTab",
     "scripting"

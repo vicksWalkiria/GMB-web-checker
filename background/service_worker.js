@@ -1,41 +1,58 @@
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "FETCH_WEBSITE") {
     fetchWebsiteData(request.url)
-      .then(data => sendResponse({ success: true, data: data }))
+      .then(data => sendResponse({ success: true, data }))
       .catch(error => sendResponse({ success: false, error: error.message }));
-    return true; // Indicates we will respond asynchronously
+    return true;
   }
 });
 
 async function fetchWebsiteData(url) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
     const response = await fetch(url, {
-        signal: controller.signal,
-        headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36 GMB-Web-Checker'
-        }
+      signal: controller.signal,
+      redirect: 'follow',
+      headers: {
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+      }
     });
     clearTimeout(timeoutId);
+
+    const xRobotsTag = response.headers.get('x-robots-tag') || '';
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      return {
+        html: null,
+        finalUrl: response.url || url,
+        redirected: response.redirected,
+        status: response.status,
+        xRobotsTag,
+        error: `HTTP ${response.status}`,
+        isBlocked: true
+      };
     }
+
     const html = await response.text();
     return {
-        html: html,
-        finalUrl: response.url,
-        redirected: response.redirected,
-        status: response.status
+      html,
+      finalUrl: response.url || url,
+      redirected: response.redirected,
+      status: response.status,
+      xRobotsTag,
+      isBlocked: false
     };
   } catch (error) {
     clearTimeout(timeoutId);
-    console.error("Error fetching website:", error);
     return {
-        html: null,
-        error: error.name === 'AbortError' ? 'Timeout (5s)' : error.message,
-        isBlocked: true
+      html: null,
+      finalUrl: url,
+      redirected: false,
+      status: 0,
+      xRobotsTag: '',
+      error: error.name === 'AbortError' ? 'Timeout (8s)' : error.message,
+      isBlocked: true
     };
   }
 }
