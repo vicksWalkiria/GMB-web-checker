@@ -115,7 +115,7 @@ class WebExtractor {
 
     detectMapsEmbed() {
         return Boolean(
-            this.doc.querySelector('iframe[src*="google.com/maps"], iframe[src*="maps.google."], a[href*="google.com/maps/place"], a[href*="maps.app.goo.gl"]')
+            this.doc.querySelector('iframe[src*="google.com/maps"], iframe[src*="maps.google."], a[href*="google.com/maps/place"], a[href*="maps.app.goo.gl"], a[href*="g.page/"], a[href*="share.google/"]')
         );
     }
 
